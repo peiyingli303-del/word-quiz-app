@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>单词抽查器 II - 新单词</title>
+    <style>
+        /* 简单的CSS样式让界面更美观 */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #f6f4f7; /* 略微不同的背景色 */
+            margin: 0;
+            flex-direction: column;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15); /* 阴影稍重 */
+            text-align: center;
+            max-width: 90%;
+            width: 400px;
+        }
+
+        #wordDisplay {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #4a90e2; /* 蓝色主色调 */
+            margin-bottom: 20px;
+            min-height: 1.5em; 
+        }
+
+        #meaningDisplay {
+            font-size: 1.5em;
+            color: #333;
+            margin-top: 15px;
+            min-height: 1.5em;
+            transition: opacity 0.3s ease-in-out;
+            opacity: 0; /* 初始隐藏 */
+        }
+
+        button {
+            padding: 12px 25px;
+            font-size: 1em;
+            margin: 10px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            color: white;
+            font-weight: 600;
+        }
+
+        #nextWordButton {
+            background-color: #5cb85c; /* 绿色 */
+        }
+
+        #nextWordButton:hover {
+            background-color: #4cae4c;
+        }
+
+        #showMeaningButton {
+            background-color: #f0ad4e; /* 橙色 */
+        }
+
+        #showMeaningButton:hover {
+            background-color: #ec971f;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>📚 单词抽查 II</h1>
+        <div id="wordDisplay">点击 "下一个单词" 开始</div>
+        <div id="meaningDisplay"></div>
+
+        <button id="showMeaningButton">显示释义</button>
+        <button id="nextWordButton">下一个单词</button>
+    </div>
+
+    <script>
+        // 第二个单词库
+        const words = [
+            { word: "biscuit", meaning: "饼干" },
+            { word: "within", meaning: "在...之内" },
+            { word: "quarter", meaning: "四分之一；一刻钟；季度" },
+            { word: "secret", meaning: "秘密" },
+            { word: "collect", meaning: "收集" },
+            { word: "workshop", meaning: "研讨会；作坊" },
+            { word: "each", meaning: "每一个" },
+            { word: "news", meaning: "新闻" },
+            { word: "product", meaning: "产品" },
+            { word: "bamboo", meaning: "竹子" },
+            { word: "culture", meaning: "文化" },
+            { word: "yard", meaning: "院子；码（长度单位）" },
+            { word: "produce", meaning: "生产；农产品" },
+            { word: "rise", meaning: "上升，上涨" },
+            { word: "leaf", meaning: "叶子" },
+            { word: "husband", meaning: "丈夫" },
+            { word: "rest", meaning: "休息；剩余部分" },
+            { word: "connect", meaning: "连接" },
+            { word: "stem", meaning: "茎，梗" },
+            { word: "health", meaning: "健康" },
+            { word: "coffee", meaning: "咖啡" },
+            { word: "seed", meaning: "种子" },
+            { word: "mix", meaning: "混合" },
+            { word: "weekend", meaning: "周末" },
+            { word: "root", meaning: "根" },
+            { word: "soon", meaning: "不久，很快" },
+            { word: "corn silk", meaning: "玉米须" },
+            { word: "part", meaning: "部分；角色" },
+            { word: "though", meaning: "虽然，尽管" },
+            { word: "human", meaning: "人类的；人" },
+            { word: "popular", meaning: "流行的，受欢迎的" },
+            { word: "rose", meaning: "玫瑰；上升（过去式）" },
+            { word: "natural", meaning: "自然的" },
+            { word: "rainforest", meaning: "雨林" },
+            { word: "chat", meaning: "聊天" },
+            { word: "send", meaning: "发送" },
+            { word: "breathe", meaning: "呼吸" },
+            { word: "prefer", meaning: "更喜欢" },
+            { word: "grow", meaning: "生长，种植" },
+            { word: "sugar", meaning: "糖" },
+            { word: "dark", meaning: "黑暗的；深色的" },
+            { word: "relax", meaning: "放松" },
+            { word: "oxygen", meaning: "氧气" },
+            { word: "key", meaning: "钥匙；关键" },
+            { word: "adult", meaning: "成年人" },
+            { word: "cotton", meaning: "棉花" }
+        ];
+
+        const wordDisplay = document.getElementById('wordDisplay');
+        const meaningDisplay = document.getElementById('meaningDisplay');
+        const nextWordButton = document.getElementById('nextWordButton');
+        const showMeaningButton = document.getElementById('showMeaningButton');
+        let currentWordIndex = -1;
+
+        // 函数：随机抽取并显示下一个单词
+        function displayNextWord() {
+            const randomIndex = Math.floor(Math.random() * words.length);
+            currentWordIndex = randomIndex;
+            
+            const selectedWord = words[currentWordIndex];
+
+            // 1. 显示英文单词，清空释义，并隐藏释义区域
+            wordDisplay.textContent = selectedWord.word;
+            meaningDisplay.textContent = selectedWord.meaning;
+            meaningDisplay.style.opacity = 0; // 隐藏释义
+            showMeaningButton.disabled = false;
+        }
+
+        // 函数：显示释义
+        function showMeaning() {
+            meaningDisplay.style.opacity = 1; // 显示释义
+            showMeaningButton.disabled = true; 
+        }
+
+        // 绑定事件监听器
+        nextWordButton.addEventListener('click', displayNextWord);
+        showMeaningButton.addEventListener('click', showMeaning);
+    </script>
+
+</body>
+</html>

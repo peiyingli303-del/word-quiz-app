@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>单词抽查器 III - 新单词</title>
+    <style>
+        /* 保持简洁统一的风格 */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background-color: #e8f4f8; /* 浅蓝色背景 */
+            margin: 0;
+            flex-direction: column;
+        }
+
+        .container {
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.2); 
+            text-align: center;
+            max-width: 90%;
+            width: 400px;
+        }
+
+        h1 {
+            color: #1a73e8; /* 蓝色标题 */
+        }
+
+        #wordDisplay {
+            font-size: 2.8em;
+            font-weight: bold;
+            color: #1a73e8; 
+            margin-bottom: 25px;
+            min-height: 1.5em; 
+        }
+
+        #meaningDisplay {
+            font-size: 1.6em;
+            color: #333;
+            margin-top: 15px;
+            min-height: 1.5em;
+            transition: opacity 0.4s ease-in-out;
+            opacity: 0; 
+        }
+
+        button {
+            padding: 14px 30px;
+            font-size: 1.1em;
+            margin: 10px;
+            border: none;
+            border-radius: 25px; /* 更圆润的按钮 */
+            cursor: pointer;
+            transition: background-color 0.2s, transform 0.1s;
+            color: white;
+            font-weight: 600;
+            box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        }
+
+        #nextWordButton {
+            background-color: #00bcd4; /* 青色 */
+        }
+
+        #nextWordButton:hover {
+            background-color: #00acc1;
+            transform: translateY(-2px);
+        }
+
+        #showMeaningButton {
+            background-color: #ff9800; /* 琥珀色 */
+        }
+
+        #showMeaningButton:hover {
+            background-color: #fb8c00;
+            transform: translateY(-2px);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <h1>📚 单词抽查 III</h1>
+        <div id="wordDisplay">点击 "下一个单词" 开始</div>
+        <div id="meaningDisplay"></div>
+
+        <button id="showMeaningButton">显示释义</button>
+        <button id="nextWordButton">下一个单词</button>
+    </div>
+
+    <script>
+        // 第三个单词库
+        const words = [
+            { word: "research", meaning: "研究" },
+            { word: "kilometre", meaning: "公里（长度单位）" },
+            { word: "pigeon", meaning: "鸽子" },
+            { word: "madly", meaning: "疯狂地，发狂地" },
+            { word: "arrive", meaning: "到达" },
+            { word: "get lost", meaning: "迷路" },
+            { word: "knock around", meaning: "闲逛；四处流浪" },
+            { word: "missing", meaning: "丢失的，失踪的" },
+            { word: "maybe", meaning: "也许，可能" },
+            { word: "hunt", meaning: "打猎，猎取" },
+            { word: "recognise", meaning: "认出，识别" },
+            { word: "character", meaning: "特征；人物；（汉）字" },
+            { word: "dodo", meaning: "渡渡鸟" },
+            { word: "peaceful", meaning: "和平的，宁静的" },
+            { word: "engineer", meaning: "工程师" },
+            { word: "enough", meaning: "足够的" },
+            { word: "themselves", meaning: "他们/她们/它们自己" },
+            { word: "island", meaning: "岛屿" },
+            { word: "mirror", meaning: "镜子" },
+            { word: "full", meaning: "饱的；满的" },
+            { word: "save", meaning: "拯救；节省；储存" },
+            { word: "forest", meaning: "森林" },
+            { word: "fantastic", meaning: "极好的，了不起的" },
+            { word: "as happy as a clam", meaning: "极其快乐的，心满意足的" },
+            { word: "beaver", meaning: "海狸" },
+            { word: "itself", meaning: "它自己" },
+            { word: "die out", meaning: "灭绝，逐渐消失" },
+            { word: "hero", meaning: "英雄" },
+            { word: "scary", meaning: "吓人的，可怕的" },
+            { word: "museum", meaning: "博物馆" },
+            { word: "dead", meaning: "死的" },
+            { word: "several", meaning: "几个" },
+            { word: "plenty", meaning: "充足，大量" },
+            { word: "speed", meaning: "速度" },
+            { word: "feed", meaning: "喂养；吃" },
+            { word: "droppings", meaning: "动物粪便" },
+            { word: "boring", meaning: "无聊的，乏味的" },
+            { word: "ocean", meaning: "海洋" },
+            { word: "wolf", meaning: "狼" },
+            { word: "friendly", meaning: "友好的" },
+            { word: "as dead as a dodo", meaning: "完全过时的；死透了的" },
+            { word: "rescue", meaning: "营救" },
+            { word: "amazing", meaning: "令人惊奇的" },
+            { word: "surprise", meaning: "惊奇；使惊奇" },
+            { word: "earthquake", meaning: "地震" }
+        ];
+
+        const wordDisplay = document.getElementById('wordDisplay');
+        const meaningDisplay = document.getElementById('meaningDisplay');
+        const nextWordButton = document.getElementById('nextWordButton');
+        const showMeaningButton = document.getElementById('showMeaningButton');
+        let currentWordIndex = -1;
+
+        // 函数：随机抽取并显示下一个单词
+        function displayNextWord() {
+            // 确保单词库非空
+            if (words.length === 0) {
+                wordDisplay.textContent = "单词库为空！";
+                meaningDisplay.textContent = "";
+                showMeaningButton.disabled = true;
+                return;
+            }
+
+            const randomIndex = Math.floor(Math.random() * words.length);
+            currentWordIndex = randomIndex;
+            
+            const selectedWord = words[currentWordIndex];
+
+            // 1. 显示英文单词
+            wordDisplay.textContent = selectedWord.word;
+            meaningDisplay.textContent = selectedWord.meaning;
+            // 2. 隐藏释义区域
+            meaningDisplay.style.opacity = 0; 
+            // 3. 启用“显示释义”按钮
+            showMeaningButton.disabled = false;
+        }
+
+        // 函数：显示释义
+        function showMeaning() {
+            meaningDisplay.style.opacity = 1; 
+            showMeaningButton.disabled = true; 
+        }
+
+        // 绑定事件监听器
+        nextWordButton.addEventListener('click', displayNextWord);
+        showMeaningButton.addEventListener('click', showMeaning);
+
+        // 初始化：首次加载页面时显示第一个单词
+        // displayNextWord(); 
+    </script>
+
+</body>
+</html>
